@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿En qué te puede ayudar la tecnología? · Diagnóstico de 2 minutos · Kairo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f4f1ea;color:#1f2a24}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+.bar{height:8px;background:#ddd;border-radius:9px;overflow:hidden;margin:8px 0 20px}.bar i{display:block;height:100%;background:#2e6b5e;width:0;transition:.3s}
+h1{font-size:24px;margin:10px 0}h2{font-size:20px;margin:0 0 6px}p.s{color:#555;margin:0 0 16px}
+.op{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border:2px solid #ddd;border-radius:12px;background:#fff;font-size:16px;cursor:pointer}
+.op.on{border-color:#2e6b5e;background:#e7f1ee}
+.btn{width:100%;padding:15px;border:0;border-radius:12px;font-size:17px;font-weight:700;cursor:pointer;background:#2e6b5e;color:#fff;margin-top:14px}
+.btn.wa{background:#25d366}.back{background:none;border:0;color:#555;margin-top:10px;cursor:pointer}
+.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 1px 3px #0001}
+.card b{font-size:17px}small{color:#666}.nota{font-size:13px;color:#666;margin-top:18px}
+</style></head><body><main id="app"></main>
+<script>
+// ⚙️ Kevin: pon tu número (formato 569XXXXXXXX) antes de publicar.
+const WHATSAPP="56955225720";
+const P=[
+ {t:"¿Qué tipo de negocio tienes?",o:["Almacén, minimarket o comercio","Carnicería, panadería o alimentos","Cabañas, turismo o restaurante","Servicios (taller, peluquería, salud, otro)","Otro"],k:"rubro"},
+ {t:"¿Cómo te llegan hoy los pedidos, reservas o consultas?",s:"Puedes marcar varias.",m:1,o:["WhatsApp","Teléfono","En el local","Facebook o Instagram","Página web"],k:"canal"},
+ {t:"¿Qué te quita más tiempo o dolores de cabeza?",s:"Marca hasta 3.",m:3,o:["Responder lo mismo una y otra vez","Ordenar pedidos o encargos","Saber cuánto stock me queda","Agendar horas o reservas","Cobrar, boletas o cuentas","Publicar en redes"],k:"dolor"},
+ {t:"Más o menos, ¿cuántas horas a la semana se van en eso?",o:["Menos de 2","Entre 2 y 5","Entre 5 y 10","Más de 10"],k:"horas"},
+ {t:"Si alguien te busca en Google, ¿qué encuentra?",o:["Una página al día","Una página vieja o desactualizada","Solo Google Maps o redes","Nada, o no sé"],k:"web"},
+ {t:"¿Guardas datos de tus clientes (nombre, teléfono, RUT, dirección)?",o:["No guardo","Sí, en cuaderno","Sí, en Excel o en el celular","Sí, en un sistema"],k:"datos"},
+ {t:"¿Has usado inteligencia artificial (ChatGPT u otra)?",o:["Nunca","La probé un poco","La uso seguido"],k:"ia"}];
+const R={},app=document.getElementById('app');let i=-1;
+function inicio(){app.innerHTML=`<h1>¿En qué te puede ayudar la tecnología en tu negocio?</h1><p class="s">7 preguntas, 2 minutos. Al final ves 3 ideas concretas para tu caso.</p><button class="btn" onclick="sig()">Empezar</button><p class="nota">🔒 Tus respuestas no se guardan ni se envían: quedan en tu celular. Solo si tú quieres, al final puedes mandarlas por WhatsApp.<br>Hecho por Kevin · Kairo · Paillaco, Los Ríos.</p>`}
+function sig(){i++;i<P.length?preg():resultado()}
+function preg(){const q=P[i],sel=R[q.k]||[];app.innerHTML=`<div class="bar"><i style="width:${i/P.length*100}%"></i></div><small>Pregunta ${i+1} de ${P.length}</small><h2>${q.t}</h2><p class="s">${q.s||""}</p>`+q.o.map((o,j)=>`<button class="op ${sel.includes(o)?'on':''}" onclick="el(${j})">${o}</button>`).join('')+(q.m?`<button class="btn" onclick="sig()">Siguiente</button>`:'')+(i?`<button class="back" onclick="i-=2;sig()">← Volver</button>`:'')}
+function el(j){const q=P[i],o=q.o[j];if(!q.m){R[q.k]=[o];return sig()}let s=R[q.k]||[];s=s.includes(o)?s.filter(x=>x!=o):(s.length<(q.m>1?q.m:9)?[...s,o]:s);R[q.k]=s;preg()}
+const has=(k,t)=>(R[k]||[]).some(x=>x.includes(t));
+function resultado(){const ideas=[];
+ if(has('dolor','Responder')||has('canal','WhatsApp'))ideas.push(["💬 WhatsApp ordenado","Respuestas rápidas para lo que te preguntan siempre, y un formulario simple para que el pedido llegue completo (qué, cuánto, cuándo)."]);
+ if(has('dolor','Ordenar'))ideas.push(["📋 Pedidos en una lista","Cada pedido llega con nombre, fecha y detalle, y lo ves en una lista en vez de buscarlo en el chat."]);
+ if(has('dolor','Agendar'))ideas.push(["📅 Agenda o reservas en línea","Tus clientes eligen hora o fecha disponible y a ti te llega el aviso."]);
+ if(has('dolor','stock'))ideas.push(["📦 Aviso de stock","Una planilla simple que te avisa cuando algo se está acabando."]);
+ if(!has('web','al día'))ideas.push(["🌐 Que te encuentren en Google","Una página simple y tu ficha de Google Maps al día, con horario, ubicación y botón de WhatsApp."]);
+ if(has('dolor','Cobrar'))ideas.push(["🧾 Cuentas más simples","Ordenar ventas y cobros en un solo lugar, sin cuadernos sueltos."]);
+ if(has('dolor','redes'))ideas.push(["📣 Redes con menos tiempo","Preparar publicaciones de la semana en un rato, con ayuda de IA."]);
+ if(has('datos','Sí'))ideas.push(["🔒 Mini-chequeo de datos de clientes","La nueva ley de datos personales rige desde el 15-oct-2027. Hay tiempo; un chequeo de 10 preguntas te dice qué ordenar."]);
+ if(!ideas.length)ideas.push(["🤝 Conversemos 15 minutos","Tu caso no calza en lo típico. Cuéntame cómo trabajas y vemos si hay algo que valga la pena."]);
+ const top=ideas.slice(0,3),h=(R.horas||[''])[0];
+ const txt=`Hola Kevin, hice el diagnóstico de Kairo.\nNegocio: ${R.rubro}\nPedidos por: ${(R.canal||[]).join(', ')}\nMe quita tiempo: ${(R.dolor||[]).join(', ')} (${h} h/semana)\nEn Google: ${R.web}\nIdeas que me salieron: ${top.map(x=>x[0].slice(2).trim()).join(' · ')}\n¿Me muestras cómo se vería en mi negocio?`;
+ app.innerHTML=`<div class="bar"><i style="width:100%"></i></div><h1>Tus 3 ideas</h1><p class="s">Según lo que respondiste${h?`, hoy se van <b>${h.toLowerCase()} horas</b> a la semana en tareas que se pueden ordenar`:''}.</p>`+top.map(x=>`<div class="card"><b>${x[0]}</b><p>${x[1]}</p></div>`).join('')+`<p>¿Quieres ver cómo se vería en <b>tu</b> negocio? Voy, miro cómo trabajas y te muestro una demo con tu nombre. 15 minutos, sin costo.</p><button class="btn wa" onclick="window.open('https://wa.me/${WHATSAPP}?text='+encodeURIComponent(txt))">Enviar mis respuestas por WhatsApp</button><button class="back" onclick="i=-1;Object.keys(R).forEach(k=>delete R[k]);inicio()">Empezar de nuevo</button><p class="nota">Son ideas orientativas, no un informe técnico. Solo se envía algo si tocas el botón verde.</p>`;
+ window.txt=txt}
+inicio();
+</script></body></html>
